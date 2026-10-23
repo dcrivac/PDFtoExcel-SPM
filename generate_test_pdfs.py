@@ -1,4 +1,6 @@
-"""Test PDF Generator for PDFtoExcel App
+#!/usr/bin/env python3
+"""
+Test PDF Generator for PDFtoExcel App
 ======================================
 
 Generates sample PDFs with various table structures for testing the PDFtoExcel application.
