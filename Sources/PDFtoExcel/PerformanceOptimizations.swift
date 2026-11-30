@@ -226,7 +226,7 @@ class OptimizedPDFProcessor: ObservableObject {
         options: ProcessingOptions
     ) async throws -> [TableData] {
         
-        let observations = try TextRecognition.observations(in: cgImage) { request in
+        let observations = try await TextRecognition.observations(in: cgImage) { request in
             // Configure for best quality
             request.recognitionLevel = options.useHighQualityOCR ? .accurate : .fast
             request.usesLanguageCorrection = true

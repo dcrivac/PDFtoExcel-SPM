@@ -21,6 +21,9 @@ class PDFToExcelConverter: ObservableObject {
     @Published var progress: Double = 0.0
     @Published var processedFiles: [ProcessedFile] = []
     @Published var selectedFile: ProcessedFile?
+    /// Set when a file could not be converted, so the window can say so
+    /// instead of only logging it.
+    @Published var lastErrorMessage: String?
     
     nonisolated let logger = Logger(subsystem: "com.pdftoexcel.app", category: "Converter")
     private var cancellables = Set<AnyCancellable>()
@@ -85,6 +88,7 @@ class PDFToExcelConverter: ObservableObject {
                 logger.info("Successfully converted: \(url.lastPathComponent)")
             } catch {
                 logger.error("Failed to convert \(url.lastPathComponent): \(error.localizedDescription)")
+                lastErrorMessage = "\(url.lastPathComponent): \(error.localizedDescription)"
             }
             
             progress = Double(index + 1) / Double(totalFiles)
@@ -243,7 +247,7 @@ class PDFToExcelConverter: ObservableObject {
     
     
     nonisolated func extractTablesFromCGImage(_ cgImage: CGImage, pageNumber: Int, accuracy: RecognitionAccuracy) async throws -> [TableData] {
-        let observations = try TextRecognition.observations(in: cgImage) { request in
+        let observations = try await TextRecognition.observations(in: cgImage) { request in
             // ⚡ TIER 2: Keep accurate mode but disable language correction for speed
             request.recognitionLevel = (accuracy == .accurate) ? .accurate : .fast
             request.usesLanguageCorrection = false  // Disabled for speed (~10% faster)

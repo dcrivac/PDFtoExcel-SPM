@@ -87,6 +87,12 @@ struct ContentView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView()
         }
+        .onReceive(converter.$lastErrorMessage) { message in
+            guard let message else { return }
+            converter.lastErrorMessage = nil
+            alertMessage = message
+            showingAlert = true
+        }
         .alert("Error", isPresented: $showingAlert) {
             Button("OK") { }
         } message: {
